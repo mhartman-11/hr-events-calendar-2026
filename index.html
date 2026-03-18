@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 HR &amp; Talent Acquisition Events Calendar</title>
+<style>
+:root {
+  --color-free-virtual: #22c55e;
+  --color-paid-virtual: #3b82f6;
+  --color-free-inperson: #f97316;
+  --color-paid-inperson: #ef4444;
+  --color-hybrid: #a855f7;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-today: #dbeafe;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --transition: 0.2s ease;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--color-bg); color: var(--color-text); line-height: 1.5; font-size: 15px; }
+a { color: var(--color-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { cursor: pointer; font-family: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.site-header { background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); color: #fff; padding: 1.5rem 1rem; text-align: center; }
+.site-header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.25rem; }
+.site-header p { font-size: 0.9rem; opacity: 0.85; }
+.controls { background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: center; }
+.controls input[type="text"], .controls select { padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); font-size: 0.875rem; background: var(--color-surface); color: var(--color-text); min-width: 160px; }
+.controls input[type="text"] { min-width: 220px; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; padding: 0.75rem 1rem; background: var(--color-surface); border-bottom: 1px solid var(--color-border); font-size: 0.8rem; }
+.legend-item { display: flex; align-items: center; gap: 0.35rem; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.cal-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; }
+.cal-nav button { background: var(--color-accent); color: #fff; border: none; border-radius: var(--radius); padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; transition: background var(--transition); }
+.cal-nav button:hover:not(:disabled) { background: var(--color-accent-hover); }
+.cal-nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+.cal-nav .month-label { font-size: 1.25rem; font-weight: 700; min-width: 200px; text-align: center; }
+.calendar-wrapper { padding: 0 1rem 1rem; max-width: 1100px; margin: 0 auto; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; --cell-h: 100px; }
+.cal-header-cell { background: #f1f5f9; padding: 0.4rem; text-align: center; font-weight: 700; font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.cal-cell { background: var(--color-surface); height: var(--cell-h, 100px); padding: 0.35rem; overflow: hidden; position: relative; }
+.cal-cell.empty { background: #f8fafc; }
+.cal-cell.today { background: var(--color-today); }
+.cal-cell .day-num { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); margin-bottom: 0.15rem; padding-left: 0.15rem; line-height: 1.2; }
+.cal-cell.today .day-num { color: var(--color-accent); font-weight: 800; }
+.event-pill { display: block; width: 100%; text-align: left; border: none; border-radius: 3px; padding: 1px 4px; margin-bottom: 1px; font-size: 0.65rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity var(--transition), transform var(--transition); position: relative; line-height: 1.4; }
+.event-pill:hover { opacity: 0.85; transform: scale(1.02); }
+.tooltip { display: none; position: absolute; z-index: 100; left: 0; top: 100%; width: 240px; background: var(--color-text); color: #fff; padding: 0.6rem 0.75rem; border-radius: var(--radius); font-size: 0.78rem; font-weight: 400; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; white-space: normal; }
+.event-pill:hover .tooltip, .event-pill:focus .tooltip { display: block; }
+.tooltip strong { display: block; margin-bottom: 0.2rem; font-size: 0.82rem; }
+.more-link { font-size: 0.6rem; color: var(--color-accent); background: none; border: none; padding: 0 4px; font-weight: 600; line-height: 1.3; }
+.more-link:hover { text-decoration: underline; }
+.modal-overlay { display: none; position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.5); justify-content: center; align-items: flex-start; padding: 3rem 1rem; overflow-y: auto; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--color-surface); border-radius: 12px; max-width: 560px; width: 100%; box-shadow: var(--shadow-lg); position: relative; animation: slideUp 0.25s ease; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.modal-close { position: absolute; top: 0.75rem; right: 0.75rem; background: none; border: none; font-size: 1.5rem; color: var(--color-text-muted); line-height: 1; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background var(--transition); }
+.modal-close:hover { background: #f1f5f9; }
+.modal-banner { height: 8px; border-radius: 12px 12px 0 0; }
+.modal-body { padding: 1.5rem; }
+.modal-body h2 { font-size: 1.25rem; margin-bottom: 0.5rem; padding-right: 2rem; }
+.modal-body .meta-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.badge-format-virtual { background: #dcfce7; color: #166534; }
+.badge-format-in-person { background: #ffedd5; color: #9a3412; }
+.badge-format-hybrid { background: #f3e8ff; color: #6b21a8; }
+.badge-free { background: #d1fae5; color: #065f46; }
+.badge-paid { background: #fee2e2; color: #991b1b; }
+.badge-level { background: #e0e7ff; color: #3730a3; }
+.detail-label { font-weight: 700; color: var(--color-text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.75rem; margin-bottom: 0.2rem; }
+.detail-val { font-size: 0.9rem; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tag { background: #f1f5f9; color: var(--color-text-muted); padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+.modal-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.25rem; border-radius: var(--radius); font-size: 0.875rem; font-weight: 600; border: none; text-decoration: none; transition: background var(--transition); }
+.btn-primary { background: var(--color-accent); color: #fff; }
+.btn-primary:hover { background: var(--color-accent-hover); text-decoration: none; }
+.btn-secondary { background: #f1f5f9; color: var(--color-text); }
+.btn-secondary:hover { background: #e2e8f0; text-decoration: none; }
+.btn-disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+.day-events-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.4); justify-content: center; align-items: flex-start; padding: 5rem 1rem; overflow-y: auto; }
+.day-events-overlay.open { display: flex; }
+.day-events-modal { background: var(--color-surface); border-radius: 12px; max-width: 420px; width: 100%; padding: 1.25rem; box-shadow: var(--shadow-lg); animation: slideUp 0.2s ease; position: relative; }
+.day-events-modal h3 { font-size: 1rem; margin-bottom: 0.75rem; padding-right: 2rem; }
+.day-event-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--color-border); cursor: pointer; }
+.day-event-item:last-child { border-bottom: none; }
+.day-event-item:hover { background: #f8fafc; border-radius: 4px; }
+.day-event-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.day-event-name { font-size: 0.85rem; font-weight: 600; }
+.day-event-time { font-size: 0.75rem; color: var(--color-text-muted); }
+.site-footer { text-align: center; padding: 1.5rem; font-size: 0.78rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border); margin-top: 1rem; }
+@media (max-width: 768px) {
+  .controls { flex-direction: column; align-items: stretch; }
+  .controls input[type="text"], .controls select { min-width: 100%; }
+  .cal-cell { --cell-h: 72px; padding: 0.2rem; }
+  .event-pill { font-size: 0.55rem; padding: 1px 3px; }
+  .cal-header-cell { font-size: 0.65rem; padding: 0.35rem 0.15rem; }
+  .cal-cell .day-num { font-size: 0.65rem; }
+  .tooltip { width: 180px; font-size: 0.7rem; }
+  .modal-body { padding: 1rem; }
+  .legend { font-size: 0.7rem; gap: 0.5rem; }
+  .site-header h1 { font-size: 1.25rem; }
+}
+@media (max-width: 480px) {
+  .cal-cell { --cell-h: 58px; }
+  .event-pill { font-size: 0.5rem; }
+  .cal-header-cell { font-size: 0.6rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <h1>2026 HR &amp; Talent Acquisition Events Calendar</h1>
+  <p>Conferences, webinars &amp; networking for recruiters, TA leaders &amp; HR tech pros</p>
+</header>
+
+<section class="controls" role="search" aria-label="Filter events">
+  <input type="text" id="searchInput" placeholder="Search events, tags, topics..." aria-label="Search events by name, description, or tags">
+  <select id="filterCategory" aria-label="Filter by category">
+    <option value="">All Categories</option>
+    <option value="Talent Acquisition">Talent Acquisition</option>
+    <option value="Talent Intelligence">Talent Intelligence / People Analytics</option>
+    <option value="AI in Recruiting">AI in Recruiting</option>
+    <option value="HR Tech">HR Tech Demos / Launches</option>
+    <option value="Networking">Networking / Meetups</option>
+    <option value="Certification">Professional Certification Programs</option>
+  </select>
+  <select id="filterCost" aria-label="Filter by cost">
+    <option value="">All Costs</option>
+    <option value="free">Free</option>
+    <option value="paid">Paid</option>
+  </select>
+  <select id="filterFormat" aria-label="Filter by format">
+    <option value="">All Formats</option>
+    <option value="virtual">Virtual</option>
+    <option value="in-person">In-Person</option>
+    <option value="hybrid">Hybrid</option>
+  </select>
+</section>
+
+<nav class="legend" aria-label="Event color legend">
+  <span class="legend-item"><span class="legend-dot" style="background:var(--color-free-virtual)"></span> Free Virtual</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--color-paid-virtual)"></span> Paid Virtual</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--color-free-inperson)"></span> Free In-Person</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--color-paid-inperson)"></span> Paid In-Person</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--color-hybrid)"></span> Hybrid</span>
+</nav>
+
+<main>
+  <nav class="cal-nav" aria-label="Month navigation">
+    <button id="prevMonth" aria-label="Previous month">&larr; Prev</button>
+    <span class="month-label" id="monthLabel" aria-live="polite"></span>
+    <button id="nextMonth" aria-label="Next month">Next &rarr;</button>
+  </nav>
+  <div class="calendar-wrapper">
+    <div class="cal-grid" id="calGrid" role="grid" aria-label="Calendar"></div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="eventModal" role="dialog" aria-modal="true" aria-label="Event details">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close event details">&times;</button>
+    <div class="modal-banner" id="modalBanner"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="day-events-overlay" id="dayModal" role="dialog" aria-modal="true" aria-label="Day events list">
+  <div class="day-events-modal">
+    <button class="modal-close" id="dayModalClose" aria-label="Close day events">&times;</button>
+    <h3 id="dayModalTitle"></h3>
+    <div id="dayModalList"></div>
+  </div>
+</div>
+
+<footer class="site-footer" role="contentinfo">
+  <p>2026 HR &amp; TA Events Calendar &mdash; For informational purposes. Verify details on official event pages before registering.</p>
+</footer>
+
+<script>
+(function() {
+"use strict";
+
+var EVENTS = [
+  // ═══════════ JANUARY ═══════════
+  {
+    name: "HR.com: State of AI in HR 2026 Virtual Event",
+    description: "Kick off the year with research-backed insights on how AI is transforming recruiting, onboarding, and workforce planning across industries.",
+    date: "2026-01-08",
+    time: "11:00 AM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "AI in Recruiting",
+    tags: ["AI", "workforce planning", "research", "2026 trends"],
+    speakers: ["HR.com Research Team"],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Workforce Planning for 2026",
+    description: "SHRM-hosted webinar covering strategic workforce planning frameworks, labor market trends, and scenario modeling for the year ahead.",
+    date: "2026-01-13",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["workforce planning", "SHRM", "labor market", "strategy"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "Brainfood Live: 2026 Recruiting Outlook",
+    description: "Hung Lee hosts this community-driven live chat exploring the biggest recruiting trends, tech shifts, and talent market predictions for 2026.",
+    date: "2026-01-16",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "GMT",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "trends", "community", "Hung Lee"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "Hacking HR: Future of Talent Acquisition",
+    description: "Global virtual summit exploring the evolving role of talent acquisition, from AI-driven sourcing to skills-first hiring practices.",
+    date: "2026-01-20",
+    time: "11:00 AM – 1:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Hacking HR", "future of TA", "skills-first"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "HRPA Annual Conference 2026",
+    description: "Ontario's Human Resources Professionals Association annual conference with sessions on HR strategy, employment law, and organizational design.",
+    date: "2026-01-21",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "895–1495",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["HRPA", "Toronto", "employment law", "HR strategy"],
+    speakers: [],
+    website: "https://www.hrpa.ca/annual-conference",
+    registrationLink: "https://www.hrpa.ca/annual-conference",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: State of Recruiting 2026",
+    description: "William Tincup and team present the annual State of Recruiting report with data-driven insights on hiring velocity, tech adoption, and candidate expectations.",
+    date: "2026-01-22",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Talent Acquisition",
+    tags: ["RecruitingDaily", "hiring data", "trends", "report"],
+    speakers: ["William Tincup"],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "DisruptHR Virtual: New Year Kickoff",
+    description: "Fast-paced 5-minute talks from HR innovators on bold ideas for talent, culture, and technology heading into 2026.",
+    date: "2026-01-15",
+    time: "6:00 PM – 8:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "innovation", "lightning talks"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/events",
+    live: true
+  },
+  {
+    name: "From Day One Atlanta",
+    description: "Conference exploring how employers build stronger relationships with their workers and communities through values-driven practices.",
+    date: "2026-01-27",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Atlanta", "employer brand", "values"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "Brandon Hall HCM Excellence Conference",
+    description: "Annual virtual conference showcasing award-winning human capital management programs and research on talent development and acquisition.",
+    date: "2026-01-28",
+    time: "10:00 AM – 4:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "695",
+    level: "advanced",
+    category: "HR Tech",
+    tags: ["Brandon Hall", "HCM", "talent development", "awards"],
+    speakers: [],
+    website: "https://www.brandonhall.com",
+    registrationLink: "https://www.brandonhall.com/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: TA Tech Predictions 2026",
+    description: "Madeline Laurano shares Aptitude Research's annual predictions for the talent acquisition technology landscape and vendor ecosystem.",
+    date: "2026-01-29",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["Aptitude Research", "TA tech", "predictions", "vendor landscape"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+
+  // ═══════════ FEBRUARY ═══════════
+  {
+    name: "Talent Acquisition Week 2026",
+    description: "Multi-day conference bringing together TA leaders for sessions on sourcing innovation, employer branding, DEI hiring strategies, and recruiting technology.",
+    date: "2026-02-03",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "1395–1995",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["TA Week", "sourcing", "employer branding", "DEI", "San Diego"],
+    speakers: [],
+    website: "https://talentacquisitionweek.com",
+    registrationLink: "https://talentacquisitionweek.com",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Diversity Recruiting Strategies",
+    description: "Practical webinar on building diverse candidate pipelines, inclusive job descriptions, and equitable interview processes.",
+    date: "2026-02-05",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["SHRM", "diversity", "inclusive hiring", "pipeline"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "HR.com: Skills-Based Hiring Virtual Summit",
+    description: "Two-day virtual summit on transitioning to skills-based hiring, with case studies from organizations that dropped degree requirements.",
+    date: "2026-02-10",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["skills-based hiring", "degree-free", "case studies"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "From Day One Denver",
+    description: "One-day conference on corporate social responsibility, employee wellbeing, and purpose-driven employer brands.",
+    date: "2026-02-11",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "MST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Denver", "CSR", "employer brand"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "Hacking HR: People Analytics Bootcamp",
+    description: "Intensive virtual bootcamp covering dashboard design, HR metrics that matter, and storytelling with workforce data.",
+    date: "2026-02-12",
+    time: "11:00 AM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Talent Intelligence",
+    tags: ["people analytics", "dashboards", "metrics", "bootcamp"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "Brainfood Live: February Edition",
+    description: "Monthly live discussion on the hottest topics in recruiting, including market shifts, new tools, and community Q&A.",
+    date: "2026-02-13",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "GMT",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "community", "discussion", "Hung Lee"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: AI Sourcing Masterclass",
+    description: "Hands-on virtual workshop demonstrating AI-powered sourcing tools, Boolean search evolution, and pipeline automation techniques.",
+    date: "2026-02-19",
+    time: "1:00 PM – 2:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "AI in Recruiting",
+    tags: ["AI sourcing", "Boolean", "automation", "masterclass"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Candidate Experience Benchmarks",
+    description: "Data from the latest Talent Board CandE research, with actionable strategies for improving every touchpoint of the candidate journey.",
+    date: "2026-02-24",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["ERE", "candidate experience", "CandE", "benchmarks"],
+    speakers: ["Kevin Grossman"],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "AIRS Virtual Sourcing Certification Prep",
+    description: "Two-day prep course for the AIRS Certified Internet Recruiter (CIR) exam covering advanced sourcing techniques and compliance.",
+    date: "2026-02-25",
+    time: "9:00 AM – 4:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "395",
+    level: "beginner",
+    category: "Certification",
+    tags: ["AIRS", "CIR", "certification", "sourcing"],
+    speakers: [],
+    website: "https://www.airsdirectory.com",
+    registrationLink: "https://www.airsdirectory.com/certifications",
+    live: true
+  },
+  {
+    name: "Aptitude Research: The State of TA Tech 2026",
+    description: "Annual research presentation covering ATS market share, emerging categories, and buyer trends in talent acquisition technology.",
+    date: "2026-02-26",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["TA tech", "ATS", "market research", "buyer trends"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+
+  // ═══════════ MARCH ═══════════
+  {
+    name: "Brainfood Live: March Edition",
+    description: "Monthly community discussion exploring spring hiring surges, new tech launches, and talent market dynamics.",
+    date: "2026-03-06",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "GMT",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "spring hiring", "discussion"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: AI & Automation in HR Virtual Summit",
+    description: "Full-day virtual summit on deploying AI responsibly in HR, from chatbot screening to automated scheduling and predictive analytics.",
+    date: "2026-03-05",
+    time: "10:00 AM – 4:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "AI in Recruiting",
+    tags: ["AI", "automation", "chatbots", "predictive analytics"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "IAMPHENOM 2026",
+    description: "Phenom's annual user conference featuring product roadmap reveals, AI talent experience demos, and practitioner-led breakout sessions.",
+    date: "2026-03-10",
+    time: "8:00 AM – 6:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "995–1495",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["Phenom", "IAMPHENOM", "talent experience", "AI", "Philadelphia"],
+    speakers: [],
+    website: "https://www.phenom.com/iamphenom",
+    registrationLink: "https://www.phenom.com/iamphenom",
+    live: true
+  },
+  {
+    name: "From Day One San Francisco",
+    description: "Thought leadership conference on how companies can foster trust, equity, and belonging in the modern workplace.",
+    date: "2026-03-12",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "San Francisco", "equity", "belonging"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "UNLEASH America 2026",
+    description: "Premier HR technology conference and expo featuring keynotes from global thought leaders, product launches, and deep-dive workshops on the future of work.",
+    date: "2026-03-17",
+    time: "8:30 AM – 6:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "1295–2195",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["UNLEASH", "future of work", "expo", "Las Vegas"],
+    speakers: ["Josh Bersin", "Jason Averbook"],
+    website: "https://www.unleash.ai/america",
+    registrationLink: "https://www.unleash.ai/america",
+    live: true
+  },
+  {
+    name: "Hacking HR: Digital Transformation in HR",
+    description: "Virtual session exploring digital-first HR operating models, cloud migration strategies, and change management best practices.",
+    date: "2026-03-17",
+    time: "12:00 PM – 1:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["digital transformation", "cloud HR", "change management"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Employment Law Update 2026",
+    description: "Legal experts break down new employment regulations, pay transparency laws, and AI hiring compliance requirements taking effect in 2026.",
+    date: "2026-03-19",
+    time: "2:00 PM – 3:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["employment law", "pay transparency", "compliance", "SHRM"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "Transform 2026",
+    description: "People-focused conference for CHROs and TA leaders on transforming talent strategy through technology, culture, and innovation.",
+    date: "2026-03-23",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "1495–2295",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["Transform", "CHRO", "talent strategy", "innovation", "Las Vegas"],
+    speakers: [],
+    website: "https://www.transform.us",
+    registrationLink: "https://www.transform.us",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Recruiting Metrics That Matter",
+    description: "Data-driven session on quality of hire, time-to-fill optimization, and building TA dashboards that impress leadership.",
+    date: "2026-03-24",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Intelligence",
+    tags: ["ERE", "metrics", "quality of hire", "dashboards"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "DisruptHR Chicago",
+    description: "High-energy event with 14 speakers delivering 5-minute talks on bold, disruptive ideas in HR and talent.",
+    date: "2026-03-26",
+    time: "6:00 PM – 9:00 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "30",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "Chicago", "lightning talks", "innovation"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/city/chicago",
+    live: true
+  },
+  {
+    name: "i4cp Next Practices Now Conference",
+    description: "Institute for Corporate Productivity's annual gathering of senior HR leaders sharing next-generation people practices and research.",
+    date: "2026-03-30",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "MST",
+    format: "in-person",
+    cost: "2495–3495",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["i4cp", "next practices", "senior HR", "Scottsdale"],
+    speakers: [],
+    website: "https://www.i4cp.com/conference",
+    registrationLink: "https://www.i4cp.com/conference",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Building High-Performing TA Teams",
+    description: "Virtual roundtable on recruiting team structures, competency models, and building internal capabilities for 2026 and beyond.",
+    date: "2026-03-31",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["TA teams", "recruiting ops", "team building"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+
+  // ═══════════ APRIL ═══════════
+  {
+    name: "Brainfood Live: April Edition",
+    description: "Community live discussion covering spring conference takeaways, new product launches, and emerging recruiting trends.",
+    date: "2026-04-02",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "community", "spring trends"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: Future of Talent Acquisition Virtual Summit",
+    description: "Two-day virtual summit exploring the future state of talent acquisition including AI, internal mobility, and total talent management.",
+    date: "2026-04-07",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["future of TA", "internal mobility", "total talent"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "From Day One Seattle",
+    description: "One-day conference on building trust between employers and employees through benefits innovation and workplace culture.",
+    date: "2026-04-08",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Seattle", "culture", "benefits"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Compensation & Benefits Trends 2026",
+    description: "Webinar on competitive compensation strategies, pay equity audits, and benefits trends attracting top talent in 2026.",
+    date: "2026-04-09",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["SHRM", "compensation", "pay equity", "benefits"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: AI in Talent Acquisition",
+    description: "Research briefing on AI adoption rates in TA, top use cases, and a framework for evaluating AI recruiting tools.",
+    date: "2026-04-14",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "AI in Recruiting",
+    tags: ["AI adoption", "TA tools", "evaluation framework"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+  {
+    name: "Hacking HR: Employer Branding Strategies",
+    description: "Virtual event on crafting authentic employer brands, leveraging employee advocacy, and measuring EVP effectiveness.",
+    date: "2026-04-16",
+    time: "11:00 AM – 12:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["employer branding", "EVP", "employee advocacy"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "SHRM Talent Conference & Expo 2026",
+    description: "SHRM's dedicated talent acquisition conference with sessions on sourcing, hiring technology, workforce planning, and networking.",
+    date: "2026-04-19",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "1395–2095",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["SHRM Talent", "sourcing", "Dallas", "expo"],
+    speakers: [],
+    website: "https://conferences.shrm.org/talent",
+    registrationLink: "https://conferences.shrm.org/talent",
+    live: true
+  },
+  {
+    name: "WorldatWork Total Rewards Conference 2026",
+    description: "Conference for compensation and benefits professionals covering pay strategy, total rewards optimization, and market benchmarking.",
+    date: "2026-04-20",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "1795–2495",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["WorldatWork", "total rewards", "compensation", "San Antonio"],
+    speakers: [],
+    website: "https://www.worldatwork.org/conferences",
+    registrationLink: "https://www.worldatwork.org/conferences",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Internal Mobility Strategies",
+    description: "How leading companies build internal talent marketplaces, create career pathways, and reduce external hiring costs through mobility.",
+    date: "2026-04-21",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["internal mobility", "talent marketplace", "career paths"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "DisruptHR San Diego",
+    description: "West Coast edition of the popular DisruptHR series with bold 5-minute talks from local and national HR innovators.",
+    date: "2026-04-23",
+    time: "6:00 PM – 9:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "30",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "San Diego", "lightning talks"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/city/san-diego",
+    live: true
+  },
+  {
+    name: "Workhuman Live 2026",
+    description: "Multi-day conference on building human-centered workplaces through recognition, inclusion, performance, and belonging.",
+    date: "2026-04-27",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "1095–1795",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["Workhuman", "recognition", "belonging", "Orlando"],
+    speakers: [],
+    website: "https://www.workhumanlive.com",
+    registrationLink: "https://www.workhumanlive.com",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Candidate Experience Workshop",
+    description: "Interactive virtual workshop on mapping candidate journeys, reducing drop-off rates, and automating follow-up communications.",
+    date: "2026-04-28",
+    time: "1:00 PM – 2:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Talent Acquisition",
+    tags: ["candidate experience", "journey mapping", "drop-off"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+
+  // ═══════════ MAY ═══════════
+  {
+    name: "URx Conference 2026",
+    description: "The premier conference for university and emerging talent recruiters, celebrating 10 years of URx with sessions on campus strategy and early-career pipelines.",
+    date: "2026-05-07",
+    time: "9:00 AM – 5:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "495–795",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["URx", "university recruiting", "early career", "San Francisco"],
+    speakers: [],
+    website: "https://urxconference.com",
+    registrationLink: "https://urxconference.com",
+    live: true
+  },
+  {
+    name: "Brainfood Live: May Edition",
+    description: "Monthly recruiting community discussion with live audience interaction on conference season highlights and market updates.",
+    date: "2026-05-08",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "conference season", "community"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "From Day One Chicago",
+    description: "Forum on corporate values including diversity, wellbeing, and social impact in the employer-employee relationship.",
+    date: "2026-05-12",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Chicago", "diversity", "social impact"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Workplace Safety & Compliance",
+    description: "Webinar covering OSHA updates, workplace violence prevention, and compliance strategies for hybrid work environments.",
+    date: "2026-05-14",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["SHRM", "safety", "OSHA", "compliance"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "ATD International Conference & Expo 2026",
+    description: "Association for Talent Development's flagship event on learning design, leadership development, and workforce upskilling strategies.",
+    date: "2026-05-17",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "1695–2395",
+    level: "intermediate",
+    category: "Certification",
+    tags: ["ATD", "learning", "leadership development", "upskilling", "Los Angeles"],
+    speakers: [],
+    website: "https://atdconference.td.org",
+    registrationLink: "https://atdconference.td.org",
+    live: true
+  },
+  {
+    name: "HR.com: Employee Engagement Virtual Summit",
+    description: "Virtual summit on employee engagement measurement, recognition programs, and retention strategies for distributed teams.",
+    date: "2026-05-19",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["engagement", "recognition", "retention"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: Onboarding Tech Trends",
+    description: "Research webinar on the onboarding technology market, preboarding best practices, and how top companies accelerate new hire productivity.",
+    date: "2026-05-20",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["onboarding", "preboarding", "new hire", "technology"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+  {
+    name: "Hacking HR: Future of Work Virtual Summit",
+    description: "Global virtual summit exploring hybrid work models, four-day workweeks, and the evolving expectations of the modern workforce.",
+    date: "2026-05-21",
+    time: "11:00 AM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["future of work", "hybrid", "4-day workweek"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "Bullhorn Engage 2026",
+    description: "Bullhorn's flagship conference for staffing and recruiting professionals with product training, industry insights, and networking.",
+    date: "2026-05-27",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "595–995",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["Bullhorn", "staffing", "ATS", "Boston"],
+    speakers: [],
+    website: "https://events.bullhorn.com/event/engage-boston-2026/summary",
+    registrationLink: "https://events.bullhorn.com/event/engage-boston-2026/summary",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Recruiter Productivity Hacks",
+    description: "Virtual workshop on time management for recruiters, automation workflows, and tools that eliminate administrative overhead.",
+    date: "2026-05-28",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Talent Acquisition",
+    tags: ["productivity", "automation", "time management"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "ERE Recruiting Conference Spring 2026",
+    description: "Practitioner-focused conference on corporate recruiting strategy, quality-of-hire metrics, and emerging talent acquisition practices.",
+    date: "2026-05-05",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "1495–2095",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["ERE", "strategy", "quality of hire", "Atlanta"],
+    speakers: ["Dr. John Sullivan", "Gerry Crispin"],
+    website: "https://www.ere.net/events",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+
+  // ═══════════ JUNE ═══════════
+  {
+    name: "Brainfood Live: June Edition",
+    description: "Monthly community discussion diving into summer hiring strategies, conference recaps, and industry news.",
+    date: "2026-06-05",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "summer hiring", "community"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "From Day One Boston",
+    description: "One-day conference on how organizations build stronger employer-employee relationships through values and social impact.",
+    date: "2026-06-03",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Boston", "values", "social impact"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "HR.com: Leadership Development Virtual Summit",
+    description: "Virtual summit on emerging leadership competencies, succession planning, and high-potential identification strategies.",
+    date: "2026-06-09",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["leadership", "succession planning", "high potential"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "CIPD Festival of Work 2026",
+    description: "Europe's largest people profession event with 130+ speakers, 150+ sessions, and 210+ exhibitors at ExCeL London.",
+    date: "2026-06-10",
+    time: "9:00 AM – 5:30 PM",
+    timezone: "BST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["CIPD", "Festival of Work", "London", "expo"],
+    speakers: [],
+    website: "https://www.festivalofwork.com",
+    registrationLink: "https://www.festivalofwork.com",
+    live: true
+  },
+  {
+    name: "DisruptHR NYC",
+    description: "New York City's DisruptHR event featuring 14 speakers with 5 minutes each to challenge conventional HR thinking.",
+    date: "2026-06-11",
+    time: "6:00 PM – 9:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "30",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "NYC", "innovation"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/city/new-york",
+    live: true
+  },
+  {
+    name: "SHRM Annual Conference & Expo 2026 (SHRM26)",
+    description: "The world's largest HR conference with 400+ speakers, nine content tracks, 500+ exhibitors, and unmatched networking at the Orange County Convention Center.",
+    date: "2026-06-16",
+    time: "7:30 AM – 6:00 PM",
+    timezone: "EST",
+    format: "hybrid",
+    cost: "1885–2095",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["SHRM26", "Orlando", "mega conference", "expo"],
+    speakers: ["Johnny C. Taylor Jr."],
+    website: "https://annual.shrm.org",
+    registrationLink: "https://annual.shrm.org",
+    live: true
+  },
+  {
+    name: "Hacking HR: HR Tech Showcase",
+    description: "Virtual showcase where startups and established vendors demo their latest HR tech products to a global audience of HR buyers.",
+    date: "2026-06-18",
+    time: "11:00 AM – 1:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "HR Tech",
+    tags: ["HR tech", "demos", "startups", "showcase"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Diversity Sourcing Workshop",
+    description: "Virtual workshop on sourcing diverse candidates through community partnerships, niche job boards, and inclusive outreach strategies.",
+    date: "2026-06-23",
+    time: "1:00 PM – 2:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["diversity sourcing", "inclusive outreach", "community"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Employer Brand Measurement",
+    description: "How to measure employer brand ROI, track perception metrics, and link EVP investment to quality of hire outcomes.",
+    date: "2026-06-25",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["employer brand", "ROI", "measurement", "EVP"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: Diversity Tech Landscape",
+    description: "Research briefing on the diversity technology market including bias detection tools, inclusive assessments, and DEI analytics platforms.",
+    date: "2026-06-30",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["diversity tech", "bias detection", "DEI analytics"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+
+  // ═══════════ JULY ═══════════
+  {
+    name: "RecFest UK 2026",
+    description: "Europe's largest outdoor recruiting festival at Knebworth Park with live demos, inspiring speakers, and festival-style networking.",
+    date: "2026-07-02",
+    time: "9:00 AM – 7:00 PM",
+    timezone: "BST",
+    format: "in-person",
+    cost: "395–795",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["RecFest", "UK", "festival", "Knebworth Park"],
+    speakers: ["Jamie Leonard"],
+    website: "https://recfest.com",
+    registrationLink: "https://recfest.com",
+    live: true
+  },
+  {
+    name: "Brainfood Live: July Edition",
+    description: "Midsummer community discussion on H1 hiring data, mid-year market check-in, and audience-driven Q&A.",
+    date: "2026-07-03",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "mid-year", "market check-in"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: AI in Talent Management Virtual Event",
+    description: "Virtual event on AI applications across the talent lifecycle including recruiting, development, performance, and retention.",
+    date: "2026-07-09",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "AI in Recruiting",
+    tags: ["AI", "talent management", "lifecycle", "retention"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "NAHCR Annual Conference 2026",
+    description: "National Association for Health Care Recruitment conference on workforce shortages, innovation in healthcare hiring, and candidate engagement.",
+    date: "2026-07-14",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "895–1395",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["NAHCR", "healthcare", "workforce shortages", "Milwaukee"],
+    speakers: [],
+    website: "https://www.nahcr.com",
+    registrationLink: "https://www.nahcr.com/conferences",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Workplace Culture & Engagement",
+    description: "Webinar on building and sustaining high-performance cultures, measuring engagement ROI, and addressing burnout in hybrid workplaces.",
+    date: "2026-07-16",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["SHRM", "culture", "engagement", "burnout"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "Hacking HR: People-First Leadership",
+    description: "Virtual event on servant leadership, psychological safety, and building trust as a foundation for high-performing teams.",
+    date: "2026-07-21",
+    time: "11:00 AM – 12:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["leadership", "psychological safety", "trust"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: High-Volume Hiring Strategies",
+    description: "Virtual session on scaling recruiting for high-volume roles using programmatic advertising, AI screening, and streamlined processes.",
+    date: "2026-07-23",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["high-volume", "programmatic", "scaling"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "From Day One Virtual: Mid-Year Edition",
+    description: "Virtual forum on the state of the employer-employee relationship, featuring cross-industry panels and interactive workshops.",
+    date: "2026-07-28",
+    time: "11:00 AM – 4:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "virtual", "employer relations"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "ERE Webinar: AI Compliance in Hiring",
+    description: "Legal and practical guidance on complying with AI hiring regulations including NYC Local Law 144 and emerging state laws.",
+    date: "2026-07-30",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "AI in Recruiting",
+    tags: ["AI compliance", "Local Law 144", "regulation", "legal"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "SHRM-CP / SHRM-SCP Summer Certification Prep",
+    description: "Intensive virtual prep series for SHRM certification exams with study guides, practice tests, and expert coaching sessions.",
+    date: "2026-07-08",
+    time: "10:00 AM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "499",
+    level: "intermediate",
+    category: "Certification",
+    tags: ["SHRM-CP", "SHRM-SCP", "certification", "exam prep"],
+    speakers: [],
+    website: "https://www.shrm.org/certification",
+    registrationLink: "https://www.shrm.org/certification",
+    live: true
+  },
+
+  // ═══════════ AUGUST ═══════════
+  {
+    name: "Brainfood Live: August Edition",
+    description: "Community discussion on late-summer hiring trends, back-to-school recruiting, and technology deep dives.",
+    date: "2026-08-07",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "late summer", "community"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: Total Rewards & Compensation Virtual Event",
+    description: "Virtual event on modern compensation strategies, pay transparency, salary benchmarking, and total rewards communication.",
+    date: "2026-08-06",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["total rewards", "compensation", "pay transparency"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: HR Technology Essentials",
+    description: "Webinar on evaluating HR tech stacks, ATS/CRM selection criteria, and integrating AI tools into existing workflows.",
+    date: "2026-08-11",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "HR Tech",
+    tags: ["HR tech", "ATS", "CRM", "AI tools"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "From Day One Houston",
+    description: "One-day conference exploring how companies approach social responsibility, employee wellbeing, and purpose-driven work.",
+    date: "2026-08-12",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Houston", "wellbeing", "purpose"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "Hacking HR: L&D Innovation Summit",
+    description: "Virtual summit on learning experience platforms, microlearning, skills academies, and measuring learning ROI in organizations.",
+    date: "2026-08-13",
+    time: "11:00 AM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Certification",
+    tags: ["L&D", "microlearning", "skills academies", "learning ROI"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Interview Intelligence Workshop",
+    description: "Virtual workshop on structured interviewing, AI-powered interview scoring, and reducing bias in the evaluation process.",
+    date: "2026-08-18",
+    time: "1:00 PM – 2:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "AI in Recruiting",
+    tags: ["interviews", "AI scoring", "bias reduction", "structured"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: Video Interviewing Trends",
+    description: "Research webinar on the evolution of video interviewing, asynchronous assessments, and candidate-friendly interview technology.",
+    date: "2026-08-19",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["video interviewing", "async assessments", "candidate experience"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+  {
+    name: "DisruptHR Austin",
+    description: "Austin's DisruptHR event bringing together local HR professionals for rapid-fire talks on innovation and bold ideas.",
+    date: "2026-08-20",
+    time: "6:00 PM – 9:00 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "30",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "Austin", "lightning talks"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/city/austin",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Skills Taxonomy Design",
+    description: "How to build and maintain a skills taxonomy that powers internal mobility, workforce planning, and skills-based hiring.",
+    date: "2026-08-27",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "Talent Intelligence",
+    tags: ["skills taxonomy", "workforce planning", "internal mobility"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "HR Data Literacy Certification Workshop",
+    description: "Two-day virtual workshop earning a data literacy badge covering dashboards, statistical basics, and presenting insights to leadership.",
+    date: "2026-08-25",
+    time: "9:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "299",
+    level: "beginner",
+    category: "Certification",
+    tags: ["data literacy", "certification", "dashboards", "statistics"],
+    speakers: [],
+    website: "https://www.aihr.com",
+    registrationLink: "https://www.aihr.com/courses",
+    live: true
+  },
+
+  // ═══════════ SEPTEMBER ═══════════
+  {
+    name: "Brainfood Live: September Edition",
+    description: "Fall kickoff community discussion on conference season previews, market dynamics, and recruiting innovation.",
+    date: "2026-09-04",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "fall kickoff", "conference season"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: Future of Recruiting Technology",
+    description: "Virtual summit on next-generation recruiting tools, AI-powered platforms, and tech stack optimization strategies.",
+    date: "2026-09-03",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["recruiting tech", "AI platforms", "tech stack"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Talent Intelligence Fundamentals",
+    description: "Webinar introducing talent intelligence concepts, competitive analysis, labor market data, and building a talent insights function.",
+    date: "2026-09-08",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Talent Intelligence",
+    tags: ["talent intelligence", "competitive analysis", "labor market"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "From Day One Washington DC",
+    description: "Conference at the nation's capital exploring equitable talent practices, policy impacts, and building inclusive workplaces.",
+    date: "2026-09-10",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "DC", "equity", "policy"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Programmatic Job Advertising",
+    description: "Deep dive on programmatic job ad platforms, budget optimization, and measuring cost-per-application across channels.",
+    date: "2026-09-15",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["programmatic", "job advertising", "cost-per-application"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "Hacking HR: Data-Driven HR",
+    description: "Virtual summit on building an evidence-based HR function with sessions on predictive analytics, attrition modeling, and executive reporting.",
+    date: "2026-09-17",
+    time: "11:00 AM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "Talent Intelligence",
+    tags: ["data-driven HR", "predictive analytics", "attrition"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Fall Recruiting Strategies",
+    description: "Virtual session on Q4 hiring pushes, year-end recruiting strategies, and budget planning for 2027 talent acquisition.",
+    date: "2026-09-22",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Q4 hiring", "year-end", "budget planning"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "RecFest USA 2026",
+    description: "RecFest crosses the Atlantic with its festival-style recruiting event at The Fairgrounds in Nashville, featuring live demos and networking.",
+    date: "2026-09-23",
+    time: "9:00 AM – 7:00 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "495–995",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["RecFest", "USA", "Nashville", "festival"],
+    speakers: [],
+    website: "https://recfest.com",
+    registrationLink: "https://recfest.com",
+    live: true
+  },
+  {
+    name: "Aptitude Research: HR Tech Conference Preview",
+    description: "Pre-conference briefing previewing the biggest HR Tech announcements, vendor strategies, and themes to watch at the October mega-event.",
+    date: "2026-09-29",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["HR Tech preview", "vendor strategies", "conference prep"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+  {
+    name: "People Analytics World 2026",
+    description: "Two-day conference on workforce analytics maturity, ethical AI governance, and turning data into actionable talent strategy.",
+    date: "2026-09-08",
+    time: "9:00 AM – 5:30 PM",
+    timezone: "BST",
+    format: "in-person",
+    cost: "899–1399",
+    level: "advanced",
+    category: "Talent Intelligence",
+    tags: ["people analytics", "ethical AI", "workforce data", "London"],
+    speakers: ["David Green", "Jonathan Ferrar"],
+    website: "https://www.peopleanalyticsworld.com",
+    registrationLink: "https://www.peopleanalyticsworld.com",
+    live: true
+  },
+
+  // ═══════════ OCTOBER ═══════════
+  {
+    name: "Brainfood Live: October Edition",
+    description: "Monthly community discussion centered on HR Tech Conference recaps, product launches, and fall market dynamics.",
+    date: "2026-10-02",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "BST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "HR Tech recap", "product launches"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: Employee Experience Virtual Summit",
+    description: "Virtual summit on designing exceptional employee experiences from onboarding through alumni, including hybrid workplace strategies.",
+    date: "2026-10-06",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["employee experience", "onboarding", "hybrid workplace"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Talent Analytics Workshop",
+    description: "Hands-on workshop on building recruiting dashboards, tracking quality-of-hire, and presenting TA data to the C-suite.",
+    date: "2026-10-08",
+    time: "2:00 PM – 3:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Intelligence",
+    tags: ["SHRM", "analytics", "dashboards", "C-suite"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "Wharton People Analytics Conference 2026",
+    description: "The 13th annual Wharton People Analytics Conference exploring upskilling, AI in HR, and the future of work with top academics and practitioners.",
+    date: "2026-10-09",
+    time: "8:30 AM – 5:00 PM",
+    timezone: "EST",
+    format: "hybrid",
+    cost: "295–595",
+    level: "advanced",
+    category: "Talent Intelligence",
+    tags: ["Wharton", "people analytics", "upskilling", "AI", "Philadelphia"],
+    speakers: [],
+    website: "https://wpa.wharton.upenn.edu/2026-people-analytics-conference",
+    registrationLink: "https://wpa.wharton.upenn.edu/2026-people-analytics-conference",
+    live: true
+  },
+  {
+    name: "ASA Staffing World 2026",
+    description: "American Staffing Association's annual convention for staffing, recruiting, and workforce solutions leaders with education and expo.",
+    date: "2026-10-12",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "MST",
+    format: "in-person",
+    cost: "1295–1895",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["ASA", "staffing", "workforce solutions", "Denver"],
+    speakers: [],
+    website: "https://americanstaffing.net/staffing-world",
+    registrationLink: "https://americanstaffing.net/staffing-world",
+    live: true
+  },
+  {
+    name: "Hacking HR: Organizational Design",
+    description: "Virtual session on modern org design principles, team topology, agile HR structures, and reorganization best practices.",
+    date: "2026-10-15",
+    time: "11:00 AM – 12:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["org design", "team topology", "agile HR"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "HR Technology Conference & Expo 2026",
+    description: "The premier global HR technology event with product launches, analyst insights, AI adoption sessions, and a massive expo floor in Las Vegas.",
+    date: "2026-10-20",
+    time: "8:00 AM – 6:00 PM",
+    timezone: "PST",
+    format: "hybrid",
+    cost: "1295–2495",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["HR Tech Conference", "expo", "product launches", "Las Vegas"],
+    speakers: ["Josh Bersin", "Stacey Harris"],
+    website: "https://www.hrtechnologyconference.com",
+    registrationLink: "https://www.hrtechnologyconference.com",
+    live: true
+  },
+  {
+    name: "UNLEASH World 2026",
+    description: "Global HR technology conference and expo in Paris featuring thought leaders on digital transformation, employee experience, and AI.",
+    date: "2026-10-21",
+    time: "9:00 AM – 6:00 PM",
+    timezone: "CET",
+    format: "in-person",
+    cost: "1495–2695",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["UNLEASH World", "Paris", "digital transformation"],
+    speakers: ["Josh Bersin"],
+    website: "https://www.unleash.ai/world",
+    registrationLink: "https://www.unleash.ai/world",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Year-End Hiring Strategies",
+    description: "Virtual session on closing out Q4 strong with tips for year-end hiring pushes, offer acceptance optimization, and pipeline warmth.",
+    date: "2026-10-22",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["year-end hiring", "Q4", "offer acceptance"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "From Day One Dallas",
+    description: "Conference exploring the evolving social contract between employers and employees through panels and interactive sessions.",
+    date: "2026-10-27",
+    time: "8:30 AM – 5:30 PM",
+    timezone: "CST",
+    format: "in-person",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "Dallas", "social contract"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "DisruptHR Los Angeles",
+    description: "LA's edition of DisruptHR with local speakers delivering bold, fast-paced talks on the future of work and HR innovation.",
+    date: "2026-10-29",
+    time: "6:00 PM – 9:00 PM",
+    timezone: "PST",
+    format: "in-person",
+    cost: "30",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "Los Angeles", "innovation"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/city/los-angeles",
+    live: true
+  },
+  {
+    name: "Gartner HR Symposium/Xpo 2026",
+    description: "Gartner's premier HR conference for CHROs and senior HR leaders, covering AI, performance management, talent acquisition, and HR technology strategy.",
+    date: "2026-10-05",
+    time: "8:00 AM – 5:00 PM",
+    timezone: "EST",
+    format: "in-person",
+    cost: "3950–4850",
+    level: "advanced",
+    category: "HR Tech",
+    tags: ["Gartner", "CHRO", "AI strategy", "Orlando"],
+    speakers: [],
+    website: "https://www.gartner.com/en/conferences/na/hr-symposium-us",
+    registrationLink: "https://www.gartner.com/en/conferences/na/hr-symposium-us",
+    live: true
+  },
+
+  // ═══════════ NOVEMBER ═══════════
+  {
+    name: "Brainfood Live: November Edition",
+    description: "Monthly community discussion reflecting on the conference season, key takeaways, and preparing for year-end planning.",
+    date: "2026-11-06",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "GMT",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "conference recap", "year-end"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: Learning & Development Virtual Summit",
+    description: "Virtual summit on upskilling strategies, learning technology platforms, and measuring the business impact of L&D programs.",
+    date: "2026-11-05",
+    time: "11:00 AM – 3:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Certification",
+    tags: ["L&D", "upskilling", "learning platforms"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: 2027 HR Planning Workshop",
+    description: "Strategic planning workshop for HR leaders covering budget proposals, headcount planning, and technology roadmaps for the coming year.",
+    date: "2026-11-10",
+    time: "2:00 PM – 3:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["SHRM", "planning", "budget", "2027"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "From Day One Virtual: November Edition",
+    description: "Virtual forum exploring how top employers navigate workplace challenges through human-centered leadership and inclusive practices.",
+    date: "2026-11-12",
+    time: "11:00 AM – 4:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "virtual", "inclusive practices"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "Hacking HR: HR Innovation Awards",
+    description: "Annual virtual ceremony celebrating the most innovative HR programs, tools, and leaders making an impact globally.",
+    date: "2026-11-12",
+    time: "12:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "HR Tech",
+    tags: ["awards", "innovation", "global HR"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "CIPD Annual Conference & Exhibition 2026",
+    description: "The CIPD's flagship UK event for people professionals with keynotes, interactive workshops, and an extensive exhibition.",
+    date: "2026-11-18",
+    time: "9:00 AM – 5:00 PM",
+    timezone: "GMT",
+    format: "in-person",
+    cost: "495–895",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["CIPD", "Manchester", "UK", "exhibition"],
+    speakers: [],
+    website: "https://www.cipd.org/uk/knowledge/events",
+    registrationLink: "https://www.cipd.org/uk/knowledge/events",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: Recruiter Nation Live 2026",
+    description: "Annual survey results reveal plus live panel on recruiter sentiment, hiring challenges, and the market outlook for 2027.",
+    date: "2026-11-19",
+    time: "12:00 PM – 1:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Recruiter Nation", "survey", "market outlook", "2027"],
+    speakers: ["William Tincup"],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: HR Tech Year in Review",
+    description: "Comprehensive research review of the year's biggest HR tech mergers, product launches, funding rounds, and market shifts.",
+    date: "2026-11-24",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["year in review", "mergers", "funding", "market shifts"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+  {
+    name: "ERE Webinar: 2027 Talent Acquisition Predictions",
+    description: "Industry experts share bold predictions for recruiting technology, labor markets, and talent strategy heading into 2027.",
+    date: "2026-11-25",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["predictions", "2027", "talent strategy"],
+    speakers: ["Dr. John Sullivan"],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "Employer Branding Summit 2026",
+    description: "Full-day virtual summit on EVP development, social media recruiting, employee-generated content, and authentic employer brand storytelling.",
+    date: "2026-11-03",
+    time: "10:00 AM – 5:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["employer branding", "EVP", "social media", "storytelling"],
+    speakers: ["Bryan Adams"],
+    website: "https://www.employerbrandingacademy.com",
+    registrationLink: "https://www.employerbrandingacademy.com",
+    live: true
+  },
+
+  // ═══════════ DECEMBER ═══════════
+  {
+    name: "Brainfood Live: December Year-End Special",
+    description: "Year-end community special reviewing the biggest moments in recruiting, top tools of the year, and community predictions for 2027.",
+    date: "2026-12-04",
+    time: "2:00 PM – 3:00 PM",
+    timezone: "GMT",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["Brainfood", "year-end", "2027 predictions"],
+    speakers: ["Hung Lee"],
+    website: "https://brainfood.live",
+    registrationLink: "https://brainfood.live",
+    live: true
+  },
+  {
+    name: "HR.com: Year-End HR Tech Wrap-Up Webinar",
+    description: "Free webinar summarizing the biggest HR tech product launches of 2026 and analyst predictions for the year ahead.",
+    date: "2026-12-03",
+    time: "11:00 AM – 12:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "HR Tech",
+    tags: ["year-end", "HR tech", "product launches", "2027 outlook"],
+    speakers: [],
+    website: "https://www.hr.com/en/events",
+    registrationLink: "https://www.hr.com/en/events",
+    live: true
+  },
+  {
+    name: "SHRM Virtual: Annual Compliance Review",
+    description: "Year-end compliance webinar covering regulatory changes, ACA reporting deadlines, and new employment laws taking effect in 2027.",
+    date: "2026-12-08",
+    time: "2:00 PM – 3:30 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "advanced",
+    category: "Talent Acquisition",
+    tags: ["SHRM", "compliance", "ACA", "regulations"],
+    speakers: [],
+    website: "https://www.shrm.org/events",
+    registrationLink: "https://www.shrm.org/events",
+    live: true
+  },
+  {
+    name: "From Day One Virtual: Year-End Edition",
+    description: "Virtual forum reflecting on the year's biggest workplace trends and looking ahead to how employers can adapt in 2027.",
+    date: "2026-12-09",
+    time: "11:00 AM – 4:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Networking",
+    tags: ["From Day One", "year-end", "workplace trends"],
+    speakers: [],
+    website: "https://www.fromdayone.co",
+    registrationLink: "https://www.fromdayone.co/conferences",
+    live: true
+  },
+  {
+    name: "Hacking HR: Global HR Trends 2027",
+    description: "Global virtual summit where HR leaders from around the world share predictions and strategies for navigating 2027.",
+    date: "2026-12-10",
+    time: "10:00 AM – 1:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["global trends", "2027", "predictions"],
+    speakers: [],
+    website: "https://www.hackinghr.io",
+    registrationLink: "https://www.hackinghr.io/events",
+    live: true
+  },
+  {
+    name: "DisruptHR Virtual: Year in Review",
+    description: "Special virtual edition featuring the best DisruptHR speakers of 2026 replaying their most impactful 5-minute talks.",
+    date: "2026-12-11",
+    time: "6:00 PM – 8:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Networking",
+    tags: ["DisruptHR", "year in review", "best of 2026"],
+    speakers: [],
+    website: "https://disrupthr.co",
+    registrationLink: "https://disrupthr.co/events",
+    live: true
+  },
+  {
+    name: "RecruitingDaily: 2027 Recruiting Predictions",
+    description: "Year-end virtual panel where TA leaders share their boldest predictions for recruiting technology, markets, and strategy in 2027.",
+    date: "2026-12-15",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Acquisition",
+    tags: ["predictions", "2027", "TA strategy"],
+    speakers: ["William Tincup"],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  },
+  {
+    name: "Aptitude Research: TA Tech Outlook 2027",
+    description: "Madeline Laurano presents the 2027 outlook for talent acquisition technology, including market sizing, growth areas, and vendor trends.",
+    date: "2026-12-16",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "HR Tech",
+    tags: ["TA tech", "2027 outlook", "market sizing"],
+    speakers: ["Madeline Laurano"],
+    website: "https://www.aptituderesearch.com",
+    registrationLink: "https://www.aptituderesearch.com/research",
+    live: true
+  },
+  {
+    name: "ERE Webinar: Year-End Recruiting Metrics Review",
+    description: "How to compile and present annual recruiting metrics that demonstrate TA's impact and build the business case for 2027 investment.",
+    date: "2026-12-17",
+    time: "1:00 PM – 2:00 PM",
+    timezone: "EST",
+    format: "virtual",
+    cost: "free",
+    level: "intermediate",
+    category: "Talent Intelligence",
+    tags: ["metrics", "annual review", "business case"],
+    speakers: [],
+    website: "https://www.ere.net",
+    registrationLink: "https://www.ere.net/events",
+    live: true
+  },
+  {
+    name: "Global Recruiter Networking Day",
+    description: "Worldwide virtual networking marathon connecting recruiters across time zones through facilitated breakout rooms and career conversations.",
+    date: "2026-12-18",
+    time: "8:00 AM – 8:00 PM",
+    timezone: "UTC",
+    format: "virtual",
+    cost: "free",
+    level: "beginner",
+    category: "Networking",
+    tags: ["global networking", "community", "breakout rooms"],
+    speakers: [],
+    website: "https://recruitingdaily.com/events",
+    registrationLink: "https://recruitingdaily.com/events",
+    live: true
+  }
+];
+
+/* ── Helpers ── */
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function eventColor(ev) {
+  if (ev.format === "hybrid") return "var(--color-hybrid)";
+  if (ev.format === "in-person") return ev.cost === "free" ? "var(--color-free-inperson)" : "var(--color-paid-inperson)";
+  return ev.cost === "free" ? "var(--color-free-virtual)" : "var(--color-paid-virtual)";
+}
+
+function formatBadge(f) {
+  if (f === "virtual") return '<span class="badge badge-format-virtual">Virtual</span>';
+  if (f === "in-person") return '<span class="badge badge-format-in-person">In-Person</span>';
+  return '<span class="badge badge-format-hybrid">Hybrid</span>';
+}
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function dateKey(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+
+/* ── Build date → events map ── */
+var dateMap = {};
+EVENTS.forEach(function(ev) {
+  if (!dateMap[ev.date]) dateMap[ev.date] = [];
+  dateMap[ev.date].push(ev);
+});
+
+/* ── State ── */
+var currentMonth = 0;
+var currentYear = 2026;
+var today = new Date();
+var todayKey = today.getFullYear() === 2026 ? dateKey(2026, today.getMonth(), today.getDate()) : null;
+if (today.getFullYear() === 2026) currentMonth = today.getMonth();
+
+/* ── DOM refs ── */
+var calGrid = document.getElementById("calGrid");
+var monthLabel = document.getElementById("monthLabel");
+var prevBtn = document.getElementById("prevMonth");
+var nextBtn = document.getElementById("nextMonth");
+var searchInput = document.getElementById("searchInput");
+var filterCategory = document.getElementById("filterCategory");
+var filterCost = document.getElementById("filterCost");
+var filterFormat = document.getElementById("filterFormat");
+var eventModal = document.getElementById("eventModal");
+var modalClose = document.getElementById("modalClose");
+var modalBanner = document.getElementById("modalBanner");
+var modalBody = document.getElementById("modalBody");
+var dayModal = document.getElementById("dayModal");
+var dayModalClose = document.getElementById("dayModalClose");
+var dayModalTitle = document.getElementById("dayModalTitle");
+var dayModalList = document.getElementById("dayModalList");
+
+/* ── Filtering ── */
+function matchesFilters(ev) {
+  var q = searchInput.value.trim().toLowerCase();
+  var cat = filterCategory.value;
+  var cost = filterCost.value;
+  var fmt = filterFormat.value;
+  if (cat && ev.category !== cat) return false;
+  if (cost === "free" && ev.cost !== "free") return false;
+  if (cost === "paid" && ev.cost === "free") return false;
+  if (fmt && ev.format !== fmt) return false;
+  if (q) {
+    var blob = (ev.name + " " + ev.description + " " + ev.tags.join(" ") + " " + ev.speakers.join(" ")).toLowerCase();
+    if (blob.indexOf(q) === -1) return false;
+  }
+  return true;
+}
+
+function filteredEventsForDate(key) {
+  return (dateMap[key] || []).filter(matchesFilters);
+}
+
+/* ── Calendar Render ── */
+function render() {
+  monthLabel.textContent = MONTHS[currentMonth] + " " + currentYear;
+  prevBtn.disabled = currentMonth === 0;
+  nextBtn.disabled = currentMonth === 11;
+  var firstDay = new Date(2026, currentMonth, 1).getDay();
+  var daysInMonth = new Date(2026, currentMonth + 1, 0).getDate();
+  var totalCells = firstDay + daysInMonth;
+  var numRows = Math.ceil(totalCells / 7);
+  /* Set uniform cell height so grid fits viewport: target ~530px total grid height */
+  var cellH = Math.floor(530 / numRows);
+  if (cellH > 105) cellH = 105;
+  if (cellH < 75) cellH = 75;
+  calGrid.style.setProperty("--cell-h", cellH + "px");
+  var html = "";
+  DAYS.forEach(function(d) { html += '<div class="cal-header-cell" role="columnheader">' + d + '</div>'; });
+  for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell empty" role="gridcell"></div>';
+  for (var d = 1; d <= daysInMonth; d++) {
+    var key = dateKey(2026, currentMonth, d);
+    var isToday = key === todayKey;
+    var evts = filteredEventsForDate(key);
+    var cls = "cal-cell" + (isToday ? " today" : "");
+    html += '<div class="' + cls + '" role="gridcell" aria-label="' + MONTHS[currentMonth] + ' ' + d + (evts.length ? ', ' + evts.length + ' event' + (evts.length > 1 ? 's' : '') : '') + '">';
+    html += '<div class="day-num">' + d + '</div>';
+    var maxShow = 2;
+    for (var j = 0; j < Math.min(evts.length, maxShow); j++) {
+      var ev = evts[j];
+      var col = eventColor(ev);
+      var shortDesc = ev.description.length > 80 ? ev.description.substring(0, 80) + "..." : ev.description;
+      html += '<button class="event-pill" style="background:' + col + '" data-date="' + key + '" data-idx="' + EVENTS.indexOf(ev) + '" aria-label="' + ev.name.replace(/"/g, '&quot;') + '">';
+      html += ev.name;
+      html += '<span class="tooltip"><strong>' + ev.name.replace(/</g, '&lt;') + '</strong>' + shortDesc.replace(/</g, '&lt;') + '</span>';
+      html += '</button>';
+    }
+    if (evts.length > maxShow) html += '<button class="more-link" data-date="' + key + '" aria-label="Show all ' + evts.length + ' events">+' + (evts.length - maxShow) + ' more</button>';
+    html += '</div>';
+  }
+  calGrid.innerHTML = html;
+}
+
+/* ── Event Detail Modal ── */
+function formatDisplayDate(d) {
+  var parts = d.split("-");
+  return MONTHS[parseInt(parts[1], 10) - 1] + " " + parseInt(parts[2], 10) + ", " + parts[0];
+}
+
+function openEventDetail(idx) {
+  var ev = EVENTS[idx];
+  if (!ev) return;
+  var col = eventColor(ev);
+  modalBanner.style.background = col;
+  var costLabel = ev.cost === "free" ? "Free" : "$" + ev.cost;
+  var costBadge = ev.cost === "free" ? "badge-free" : "badge-paid";
+  var speakerStr = ev.speakers.length ? ev.speakers.join(", ") : "TBA";
+  var h = '';
+  h += '<h2>' + ev.name.replace(/</g, '&lt;') + '</h2>';
+  h += '<div class="meta-row">';
+  h += formatBadge(ev.format);
+  h += '<span class="badge ' + costBadge + '">' + costLabel + '</span>';
+  h += '<span class="badge badge-level">' + ev.level.charAt(0).toUpperCase() + ev.level.slice(1) + '</span>';
+  h += '</div>';
+  h += '<p class="detail-val">' + ev.description.replace(/</g, '&lt;') + '</p>';
+  h += '<div class="detail-label">Date &amp; Time</div>';
+  h += '<p class="detail-val">' + formatDisplayDate(ev.date) + ' &middot; ' + ev.time + ' ' + ev.timezone + '</p>';
+  h += '<div class="detail-label">Category</div>';
+  h += '<p class="detail-val">' + ev.category + '</p>';
+  h += '<div class="detail-label">Speakers</div>';
+  h += '<p class="detail-val">' + speakerStr.replace(/</g, '&lt;') + '</p>';
+  h += '<div class="detail-label">Tags</div>';
+  h += '<div class="tag-list">';
+  ev.tags.forEach(function(t) { h += '<span class="tag">' + t.replace(/</g, '&lt;') + '</span>'; });
+  h += '</div>';
+  h += '<div class="modal-actions">';
+  if (ev.live) {
+    h += '<a class="btn btn-primary" href="' + ev.registrationLink + '" target="_blank" rel="noopener noreferrer">Register Now &#8599;</a>';
+  } else {
+    h += '<span class="btn btn-disabled">Registration Coming Soon</span>';
+  }
+  h += '<a class="btn btn-secondary" href="' + ev.website + '" target="_blank" rel="noopener noreferrer">View Event Page &#8599;</a>';
+  h += '</div>';
+  modalBody.innerHTML = h;
+  eventModal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  modalClose.focus();
+}
+
+function closeEventModal() {
+  eventModal.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+/* ── Day Events List Modal ── */
+function openDayEvents(key) {
+  var evts = filteredEventsForDate(key);
+  if (!evts.length) return;
+  var parts = key.split("-");
+  dayModalTitle.textContent = MONTHS[parseInt(parts[1], 10) - 1] + " " + parseInt(parts[2], 10) + ", 2026 — " + evts.length + " Event" + (evts.length > 1 ? "s" : "");
+  var h = "";
+  evts.forEach(function(ev) {
+    var col = eventColor(ev);
+    var idx = EVENTS.indexOf(ev);
+    h += '<div class="day-event-item" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' + ev.name.replace(/"/g, '&quot;') + '">';
+    h += '<span class="day-event-dot" style="background:' + col + '"></span>';
+    h += '<div><div class="day-event-name">' + ev.name.replace(/</g, '&lt;') + '</div>';
+    h += '<div class="day-event-time">' + ev.time + ' ' + ev.timezone + '</div></div>';
+    h += '</div>';
+  });
+  dayModalList.innerHTML = h;
+  dayModal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  dayModalClose.focus();
+}
+
+function closeDayModal() {
+  dayModal.classList.remove("open");
+  if (!eventModal.classList.contains("open")) document.body.style.overflow = "";
+}
+
+/* ── Event Delegation ── */
+calGrid.addEventListener("click", function(e) {
+  var pill = e.target.closest(".event-pill");
+  if (pill) { openEventDetail(parseInt(pill.dataset.idx, 10)); return; }
+  var more = e.target.closest(".more-link");
+  if (more) openDayEvents(more.dataset.date);
+});
+
+dayModalList.addEventListener("click", function(e) {
+  var item = e.target.closest(".day-event-item");
+  if (item) { closeDayModal(); openEventDetail(parseInt(item.dataset.idx, 10)); }
+});
+dayModalList.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" || e.key === " ") {
+    var item = e.target.closest(".day-event-item");
+    if (item) { e.preventDefault(); closeDayModal(); openEventDetail(parseInt(item.dataset.idx, 10)); }
+  }
+});
+
+modalClose.addEventListener("click", closeEventModal);
+eventModal.addEventListener("click", function(e) { if (e.target === eventModal) closeEventModal(); });
+dayModalClose.addEventListener("click", closeDayModal);
+dayModal.addEventListener("click", function(e) { if (e.target === dayModal) closeDayModal(); });
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    if (eventModal.classList.contains("open")) closeEventModal();
+    else if (dayModal.classList.contains("open")) closeDayModal();
+  }
+});
+
+/* ── Navigation ── */
+prevBtn.addEventListener("click", function() { if (currentMonth > 0) { currentMonth--; render(); } });
+nextBtn.addEventListener("click", function() { if (currentMonth < 11) { currentMonth++; render(); } });
+
+/* ── Filters ── */
+searchInput.addEventListener("input", render);
+filterCategory.addEventListener("change", render);
+filterCost.addEventListener("change", render);
+filterFormat.addEventListener("change", render);
+
+/* ── Initial Render ── */
+render();
+})();
+</script>
+</body>
+</html>
